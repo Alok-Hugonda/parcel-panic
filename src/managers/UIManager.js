@@ -126,7 +126,11 @@ export class UIManager {
         checkbox('reduced', 'Reduced motion') + checkbox('shake', 'Screen shake') + '</form><div class="overlay-actions">' +
         (document.fullscreenEnabled ? action('fullscreen', 'Toggle fullscreen') : '') + action('reset-confirm', 'Reset statistics') + '</div><p class="danger" id="reset-note" hidden></p>',
       stats: metrics([['Personal best', number(stats.high)], ['Games played', stats.games], ['Delivered', stats.delivered], ['Accuracy', percent(stats.attempts ? stats.delivered / stats.attempts : 0)], ['Best combo', stats.combo], ['Highest level', stats.level], ['Playtime', formatTime(stats.seconds)]]),
-      credits: '<p>Parcel Panic is an original browser arcade game. Warehouse illustrations, destination symbols, and synthesized sounds were created for this project.</p><p>Built with Canvas, Web Audio, and Vite.</p>',
+      credits: `
+        <p>Created by <strong>Alok Hugonda</strong>.</p>
+        <p><a class="credits-link" href="https://github.com/Alok-Hugonda/parcel-panic" target="_blank" rel="noopener noreferrer">View Parcel Panic on GitHub</a></p>
+        <p>Questions? <a class="credits-link" href="mailto:alok.r.hugonda@gmail.com">alok.r.hugonda@gmail.com</a></p>
+      `,
     };
     if (!titles[name]) return;
     this.dialog.innerHTML = '<div class="dialog-head"><h2 id="dialog-title">' + titles[name] + '</h2><button type="button" class="tool" data-action="close" aria-label="Close">' +

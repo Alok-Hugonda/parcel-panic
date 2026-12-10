@@ -158,6 +158,8 @@ dialog {
 }
 dialog::backdrop { background: #211637a6; }
 dialog p { margin-top: 11px; line-height: 1.45; }
+.credits-link { color: #5235a0; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+.credits-link:hover { color: #321c73; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dialog-head h2 { font-weight: 950; letter-spacing: -.04em; }
 .settings { display: grid; gap: 12px; margin: 15px 0; }
