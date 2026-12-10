@@ -6,6 +6,15 @@ import { Parcel } from './Parcel.js';
 import { ParticleSystem } from './ParticleSystem.js';
 import { ScoreManager } from './ScoreManager.js';
 
+const FIRST_SHIFT = [
+  { lane: 0, type: 'normal', practice: true },
+  { lane: 1, type: 'normal' },
+  { lane: 2, type: 'normal' },
+  { lane: 0, type: 'express' },
+  { lane: 2, type: 'normal' },
+  { lane: 1, type: 'normal' },
+];
+
 export class Game {
   constructor(canvas, icons, settings, emit, difficulty = new DifficultyManager()) {
     this.canvas = canvas;
@@ -16,11 +25,13 @@ export class Game {
     this.difficulty = difficulty;
     this.conveyor = new Conveyor();
     this.lanes = LANES.map((lane, i) => new DeliveryLane(lane, icons[i]));
+    this.practiceComplete = false;
+    this.firstShiftComplete = false;
     this.reset();
     this.state = 'menu';
   }
 
-  reset() {
+  reset(guided = false) {
     this.score = new ScoreManager();
     this.particles = new ParticleSystem();
     this.lives = RULES.lives;
@@ -28,7 +39,9 @@ export class Game {
     this.level = 1;
     this.parcel = null;
     this.activeFlight = null;
-    this.queue = [this.difficulty.next(1), this.difficulty.next(1)];
+    this.firstShiftGoal = guided ? FIRST_SHIFT.length - 1 : 0;
+    this.plannedParcels = guided ? FIRST_SHIFT.slice(this.practiceComplete ? 1 : 0) : [];
+    this.queue = [this.nextParcel(1), this.nextParcel(1)];
     this.delay = 0.1;
     this.motion = 0;
     this.shake = 0;
@@ -36,8 +49,12 @@ export class Game {
     this.lanes.forEach(lane => { lane.flash = 0; });
   }
 
-  start() {
-    this.reset();
+  nextParcel(level) {
+    return this.plannedParcels.shift() ?? this.difficulty.next(level);
+  }
+
+  start({ guided = false } = {}) {
+    this.reset(guided);
     this.state = 'playing';
     this.emit('start');
   }
@@ -64,14 +81,24 @@ export class Game {
     if (this.state !== 'playing' || !this.parcel?.revealed || !this.lanes[lane]) return false;
     const parcel = this.parcel;
     const correct = lane === parcel.lane;
+    if (parcel.practice && !correct) return false;
     const multiplier = this.score.multiplier;
-    const points = correct ? this.score.success(parcel.type, parcel.countdown > 0) : 0;
+    const points = correct && !parcel.practice ? this.score.success(parcel.type, parcel.countdown > 0) : 0;
     this.activeFlight = { parcel, lane, life: RULES.nextDelay, correct };
     this.parcel = null;
     this.delay = RULES.nextDelay;
     this.lanes[lane].flash = correct ? 0.46 : 0;
-    if (correct) this.emit('correct', { lane, points, combo: multiplier < this.score.multiplier });
+    if (parcel.practice) {
+      this.practiceComplete = true;
+      this.emit('practiceComplete');
+    }
+    else if (correct) this.emit('correct', { lane, points, combo: multiplier < this.score.multiplier });
     else this.miss('Wrong lane');
+    if (this.firstShiftGoal && this.score.delivered === this.firstShiftGoal) {
+      this.firstShiftGoal = 0;
+      this.firstShiftComplete = true;
+      this.emit('firstShiftComplete');
+    }
     return true;
   }
 
@@ -94,11 +121,13 @@ export class Game {
       return;
     }
     if (this.state !== 'playing') return;
-    this.elapsed += dt;
+    if (!this.parcel?.practice) this.elapsed += dt;
     const level = this.difficulty.level(this.elapsed);
     if (level > this.level) {
       this.level = level;
-      this.queue = this.queue.map(plan => ({ ...this.difficulty.next(level), lane: plan.lane }));
+      if (!this.firstShiftGoal) {
+        this.queue = this.queue.map(plan => ({ ...this.difficulty.next(level), lane: plan.lane }));
+      }
       this.emit('level');
     }
     this.motion += dt * (110 + Math.min(8, level) * 13);
@@ -111,13 +140,14 @@ export class Game {
     }
     if (this.parcel) {
       this.parcel.age += dt;
-      if (this.parcel.age >= this.parcel.duration) this.miss('Parcel missed');
+      if (this.parcel.practice) this.parcel.age = Math.min(this.parcel.age, this.parcel.duration * 0.46);
+      else if (this.parcel.age >= this.parcel.duration) this.miss('Parcel missed');
       return;
     }
     this.delay -= dt;
     if (this.delay > 0) return;
     const plan = this.queue.shift();
-    this.queue.push(this.difficulty.next(level));
+    this.queue.push(this.nextParcel(level));
     this.parcel = new Parcel(plan, this.difficulty.travel(level, plan.type));
     this.emit('parcel', plan);
   }

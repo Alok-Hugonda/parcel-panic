@@ -84,3 +84,30 @@ test('a confirmed extra life can revive a run once', () => {
   assert.equal(game.state, 'over');
   assert.equal(game.lives, 0);
 });
+
+test('first shift teaches one safe delivery and guarantees an early express parcel', () => {
+  const { game, events } = makeGame();
+  game.start({ guided: true });
+  game.update(0.2);
+  game.update(20);
+  assert.equal(game.parcel.practice, true);
+  assert.ok(game.parcel.progress < 1);
+  assert.equal(game.sort(1), false);
+  assert.equal(game.lives, 3);
+  assert.equal(game.sort(0), true);
+  assert.equal(game.score.delivered, 0);
+
+  game.start({ guided: true });
+  const types = [];
+  for (let i = 0; i < 5; i++) {
+    game.update(0.4);
+    assert.equal(Boolean(game.parcel.practice), false);
+    types.push(game.parcel.type);
+    assert.equal(game.sort(game.parcel.lane), true);
+  }
+  assert.deepEqual(types, ['normal', 'normal', 'express', 'normal', 'normal']);
+  assert.equal(game.firstShiftComplete, true);
+  assert.equal(game.firstShiftGoal, 0);
+  assert.equal(game.state, 'playing');
+  assert.ok(events.includes('firstShiftComplete'));
+});

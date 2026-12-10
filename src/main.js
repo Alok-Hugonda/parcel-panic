@@ -61,10 +61,21 @@ const game = new Game(document.getElementById('board'), icons, settings, (event,
       audio.setPlaying(true);
       break;
     case 'parcel':
-      if (detail.type === 'express') audio.play('express');
+      if (detail.type === 'express') {
+        audio.play('express');
+        if (game.firstShiftGoal) ui.announce('Express! Sort quickly for bonus points');
+      }
       if (detail.type === 'mystery') ui.announce('Mystery parcel · wait for the symbol');
       break;
     case 'correct':
+    case 'practiceComplete':
+      audio.play('correct');
+      ui.announce('Nice! Now deliver 5 parcels');
+      break;
+    case 'firstShiftComplete':
+      audio.play('level');
+      ui.announce('First shift complete! Keep sorting');
+      break;
       audio.play(detail.combo ? 'combo' : 'correct');
       game.celebration(detail.points, detail.lane);
       ui.flash(detail.lane);
@@ -142,7 +153,7 @@ async function doAction(name) {
       const completed = game.state === 'over';
       finishRound();
       if (completed && game.elapsed >= 45 && sdk.adsAvailable) await advert('midgame');
-      game.start();
+      game.start({ guided: !game.firstShiftComplete });
       if (document.hidden) game.togglePause(true);
       break;
     }

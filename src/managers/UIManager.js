@@ -26,6 +26,7 @@ export class UIManager {
     this.hero = byId('hero');
     this.arena = byId('arena');
     this.announcement = byId('announcement');
+    this.machineLabel = byId('machine-label');
     this.lanes = byId('lanes');
     this.lanes.innerHTML = LANES.map((lane, i) =>
       '<button type="button" class="lane" data-lane="' + i + '" style="--lane:' + lane.bright + ';--lane-pale:' + lane.pale + '" aria-keyshortcuts="' + lane.key + ' ' + lane.code +
@@ -57,7 +58,7 @@ export class UIManager {
     this.arena.hidden = state === 'menu';
     this.overlay.hidden = state === 'menu' || state === 'playing';
     this.arena.inert = !this.overlay.hidden;
-    byId('machine-label').textContent = { menu: '', playing: 'Belt running', paused: 'Paused', over: 'Shift complete' }[state];
+    this.machineLabel.textContent = { menu: '', playing: 'Belt running', paused: 'Paused', over: 'Shift complete' }[state];
     for (const button of this.lanes.children) button.disabled = state !== 'playing';
     if (state === 'playing' || state === 'menu') this.announce('');
   }
@@ -65,6 +66,19 @@ export class UIManager {
   update(game, high) {
     const { score, elapsed, level, lives, queue } = game;
     const values = { score: number(score.score), level, combo: score.combo, multiplier: '×' + score.multiplier, time: formatTime(elapsed), record: number(high) };
+    const playing = game.state === 'playing';
+    const practiceLane = playing && game.parcel?.practice ? game.parcel.lane : -1;
+    if (practiceLane !== this.practiceLane) {
+      this.lanes.children[this.practiceLane]?.classList.remove('practice-target');
+      this.lanes.children[practiceLane]?.classList.add('practice-target');
+      this.practiceLane = practiceLane;
+    }
+    if (playing) {
+      let label = 'Belt running';
+      if (practiceLane !== -1) label = 'Practice · Match the highlighted lane';
+      else if (game.firstShiftGoal) label = 'First shift · ' + score.delivered + '/' + game.firstShiftGoal + ' delivered';
+      if (this.machineLabel.textContent !== label) this.machineLabel.textContent = label;
+    }
     for (const [key, value] of Object.entries(values)) {
       const field = this.fields[key];
       if (field.textContent !== String(value)) field.textContent = value;
