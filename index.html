@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff3d8">
+  <meta name="description" content="Sort parcels at full speed in Parcel Panic, a colorful warehouse arcade game.">
+  <title>Parcel Panic | Warehouse Arcade</title>
+  <link rel="icon" href="./favicon.svg">
+</head>
+<body>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="./" aria-label="Parcel Panic home"><img src="./assets/images/logo.svg" alt=""><span>PARCEL <strong>PANIC</strong></span></a>
+    <div class="topbar-right"><div class="record"><span class="trophy" id="trophy"></span><div><span>BEST</span><strong id="record">0</strong></div></div>
+    <div class="toolbar">
+      <button class="tool" id="sound" type="button" aria-label="Mute sound" title="Toggle sound (M)"></button>
+      <button class="tool" id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen"></button>
+      <button class="tool" data-panel="settings" type="button" aria-label="Settings" title="Settings"></button>
+    </div></div>
+  </div>
+</header>
+<main class="shell" id="app" data-state="menu">
+  <section class="machine" aria-label="Parcel Panic game">
+    <div class="machine-bar"><span><i></i><b id="machine-label">Belt running</b></span></div>
+    <div class="playfield" id="playfield">
+      <div class="hero" id="hero">
+        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-content">
+          <h1>Parcel<br><em>Panic!</em></h1>
+          <p>Match each parcel to its lane before it rolls off the belt.</p>
+          <div class="hero-actions"><button class="primary" data-action="start"><span class="play-icon" aria-hidden="true"></span>Play now</button><button class="secondary" data-panel="help">How to play</button></div>
+        </div>
+      </div>
+      <div id="arena" hidden>
+        <div class="hud" aria-label="Game stats">
+          <div><span>SCORE</span><strong id="score">0</strong></div>
+          <div><span>LIVES</span><strong id="lives" class="hearts">♥♥♥</strong></div>
+          <div><span>LEVEL</span><strong id="level">1</strong></div>
+          <div><span>COMBO</span><strong><span id="combo">0</span> <small id="multiplier">×1</small></strong></div>
+          <div><span>TIME</span><strong id="time">0:00</strong></div>
+          <div class="next"><span>NEXT</span><strong id="next" aria-live="off">–</strong></div>
+          <button id="pause" class="tool" data-action="pause" aria-label="Pause game" title="Pause (Escape)"></button>
+        </div>
+        <div class="canvas-frame"><canvas id="board" aria-hidden="true"></canvas></div>
+        <div class="announcement" id="announcement" role="status"></div>
+      </div>
+      <div class="game-overlay" id="overlay" hidden></div>
+    </div>
+    <div class="hazard" aria-hidden="true"></div>
+  </section>
+  <section class="destinations" aria-labelledby="lanes-title">
+    <div class="section-head"><h2 id="lanes-title">Delivery lanes</h2></div>
+    <div class="lane-grid" id="lanes"></div>
+  </section>
+  <footer><nav aria-label="Game information"><button data-panel="stats">Statistics</button><button data-panel="credits">Credits</button></nav></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
